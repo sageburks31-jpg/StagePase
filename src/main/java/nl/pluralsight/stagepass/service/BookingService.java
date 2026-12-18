@@ -1,6 +1,5 @@
 package nl.pluralsight.stagepass.service;
 
-import nl.pluralsight.stagepass.exception.InsufficientSeatsException;
 import nl.pluralsight.stagepass.model.Booking;
 import nl.pluralsight.stagepass.model.Concert;
 import nl.pluralsight.stagepass.repository.BookingRepository;
@@ -38,8 +37,7 @@ public class BookingService {
 
     @Transactional
     public Booking createBooking(Booking booking) {
-        Concert concert = concertRepository.findById(booking.getConcert().getId())
-                .orElseThrow(() -> new RuntimeException("Concert not found"));
+        Concert concert = concertRepository.findById(booking.getConcert().getId()).orElseThrow(() -> new RuntimeException("Concert not found"));
 
         // Compute total price
         booking.setTotalPrice(BigDecimal.ZERO);
@@ -47,6 +45,8 @@ public class BookingService {
         // Set booking date and concert reference
         booking.setBookingDate(LocalDate.now());
         booking.setConcert(concert);
+
+        concert.setAvailableSeats(concert.getAvailableSeats() - booking.getNumberOfTickets());
 
         return bookingRepository.save(booking);
     }
